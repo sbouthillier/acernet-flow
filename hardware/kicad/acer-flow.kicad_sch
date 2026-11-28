@@ -7992,7 +7992,7 @@
 				)
 			)
 		)
-		(property "Supplier_PN" " 603-RC0603FR-074K7L "
+		(property "Supplier_PN" "603-RC0603FR-074K7L "
 			(at 50.8 162.56 0)
 			(hide yes)
 			(show_name no)
