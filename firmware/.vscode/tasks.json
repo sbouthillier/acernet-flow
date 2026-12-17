@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "Zephyr: Build",
+      "type": "shell",
+      "command": "west build -d build -b acer_core/esp32s3/procpu app",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Zephyr: Build (pristine)",
+      "type": "shell",
+      "command": "west build -p always -d build -b acer_core/esp32s3/procpu app",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Zephyr: Menuconfig",
+      "type": "shell",
+      "command": "west build -d build -t menuconfig",
+      "problemMatcher": []
+    },
+    {
+      "label": "Zephyr: Clean",
+      "type": "shell",
+      "command": "rm -rf build",
+      "problemMatcher": []
+    }
+  ]
+}

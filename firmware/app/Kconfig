@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menu "AcerFlow"
+
+config ACERFLOW_TEMP_PROBE
+	bool "Sonde de température DS18B20 branchée sur J1"
+	help
+	  Inclut la température dans le cycle de mesure. Sans sonde, la mesure
+	  n'est pas considérée en échec ; "probe temp" reste disponible dans le
+	  shell pour tester une sonde.
+
+config ACERFLOW_MEASURE_INTERVAL_SEC
+	int "Intervalle entre deux mesures (s)"
+	default 60
+	range 5 86400
+
+config ACERFLOW_TANK_DEPTH_MM
+	int "Distance capteur -> fond du réservoir (mm), 0 = inconnue"
+	default 0
+	range 0 4500
+	help
+	  Sert à convertir la distance mesurée en hauteur d'eau :
+	  niveau = profondeur - distance. Avec 0, seule la distance est rapportée.
+
+config ACERFLOW_SONAR_SAMPLES
+	int "Nombre de trames A02 par mesure (médiane)"
+	default 5
+	range 1 15
+
+config ACERFLOW_SONAR_TIMEOUT_MS
+	int "Délai max pour obtenir les trames du A02 (ms)"
+	default 2000
+	help
+	  Inclut le démarrage du capteur après la mise sous tension de Vext.
+
+endmenu
+
+source "Kconfig.zephyr"

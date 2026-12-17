@@ -1,0 +1,37 @@
+{
+  "name": "acer-flow (Zephyr 4.3.0)",
+  "image": "ghcr.io/sbouthillier/embedded-zephyr:v1.0.0",
+  "remoteUser": "developer",
+
+  // On monte tout le dépôt (le parent de firmware/) pour que git y trouve .git,
+  // DANS le workspace west de l'image : `west build` y trouve Zephyr et le SDK.
+  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/home/developer/zephyr-workspace/acernet-flow,type=bind",
+  "workspaceFolder": "/home/developer/zephyr-workspace/acernet-flow/firmware",
+
+  // Dépôt voisin acernet-core (board acer_core), au même emplacement relatif
+  // que sur l'hôte : app/CMakeLists.txt le trouve sans configuration.
+  "mounts": [
+    "source=${localWorkspaceFolder}/../../acernet-core,target=/home/developer/zephyr-workspace/acernet-core,type=bind"
+  ],
+
+  "remoteEnv": {
+    "ZEPHYR_BASE": "/home/developer/zephyr-workspace/zephyr"
+  },
+
+  // Redirige le workspace west de l'image vers firmware/west.yml, puis récupère
+  // les modules propres au projet (Zephyr et les modules de l'image sont déjà là).
+  "postCreateCommand": "cd /home/developer/zephyr-workspace && west config manifest.path acernet-flow/firmware && west config manifest.file west.yml && west update --narrow -o=--depth=1",
+
+  "postStartCommand": "git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-flow && git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-core",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "plorefice.devicetree",
+        "trond-snekvik.kconfig-lang",
+        "twxs.cmake"
+      ]
+    }
+  }
+}

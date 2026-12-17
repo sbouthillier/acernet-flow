@@ -1,0 +1,16 @@
+{
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+  "C_Cpp.default.cStandard": "gnu17",
+  "files.associations": {
+    "*.overlay": "dts",
+    "*.dtsi": "dts",
+    "*.conf": "properties",
+    "Kconfig*": "kconfig",
+    "*_defconfig": "properties"
+  },
+  "cmake.configureOnOpen": false,
+  "search.exclude": {
+    "**/build": true
+  },
+  "git.openRepositoryInParentFolders": "always"
+}

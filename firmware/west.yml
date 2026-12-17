@@ -1,0 +1,28 @@
+# Manifeste west du projet AcerFlow.
+#
+# Le Dev Container redirige le workspace west de l'image vers ce fichier
+# (voir .devcontainer/devcontainer.json). La révision de Zephyr et les modules
+# de base doivent rester alignés sur l'image embedded-zephyr ; on n'ajoute ici
+# que les modules propres au projet.
+#
+# Le module acernet-core (board acer_core) n'est PAS géré par west : c'est le
+# dépôt voisin, monté dans le conteneur et ajouté par app/CMakeLists.txt
+# (ZEPHYR_EXTRA_MODULES), pour pouvoir le modifier en parallèle.
+manifest:
+  remotes:
+    - name: zephyrproject
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject
+      revision: v4.3.0          # = ZEPHYR_RTOS_VERSION de l'image
+      clone-depth: 1
+      import:
+        name-allowlist:
+          # Modules déjà présents dans l'image
+          - picolibc
+          - hal_espressif
+          - hal_st
+          # Modules propres au projet
+          - loramac-node        # pilote LoRa SX126x

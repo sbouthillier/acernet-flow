@@ -1,0 +1,97 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Carte porteuse AcerFlow (schéma acer-flow.kicad_sch rev v1.0) autour du
+ * module AcerCore (U1, ESP32-S3 + SX1262). Le module lui-même (LED, bouton,
+ * LoRa, console USB) est décrit par le board acer_core du dépôt acernet-core.
+ *
+ * | Fonction AcerFlow                   | Pad U1 | GPIO ESP32-S3        |
+ * |-------------------------------------|--------|----------------------|
+ * | VEXT_EN (Q1 P-MOS, actif bas)       | 14     | IO8                  |
+ * | VBAT_SENSE (pont 4.7M/4.7M)         | 28     | IO3  (ADC1 canal 2)  |
+ * | TEMP_DATA, DS18B20 1-Wire (J1)      | 24     | IO38 (via R4 100R)   |
+ * | SNR_TX -> RX du A02 (J2.3)      | 23     | IO39 (UART1 TX)      |
+ * | SNR_RX <- TX du A02 (J2.4)      | 22     | IO40 (UART1 RX)      |
+ */
+
+#include <zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h>
+#include <zephyr/dt-bindings/adc/adc.h>
+
+/ {
+	aliases {
+		sonar-uart = &uart1;
+		temp-sensor = &ds18b20;
+	};
+
+	/* Alimentation commutée Vext (+3.3V via Q1) des capteurs J1 et J2 */
+	vext: vext {
+		compatible = "regulator-fixed";
+		regulator-name = "vext";
+		enable-gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;	/* VEXT_EN - IO8 */
+		/* C1 100nF + C2 10uF derrière Q1 */
+		startup-delay-us = <2000>;
+		/*
+		 * Indispensable : le pilote configure IO8 en sortie à 0 (= actif) et
+		 * compte alors Vext comme déjà allumé (refcnt = 1), si bien que
+		 * regulator_disable() ne le coupe jamais. boot-off le coupe à l'init.
+		 */
+		regulator-boot-off;
+	};
+
+	/* Tension batterie : Vbatt -> R7 4.7M -> IO3 -> R8 4.7M -> GND */
+	vbat: vbat {
+		compatible = "voltage-divider";
+		io-channels = <&adc0 2>;
+		output-ohms = <4700000>;
+		full-ohms = <(4700000 + 4700000)>;
+	};
+
+	/* Bus 1-Wire en bit-banging. Pull-up externe R1 4K7 vers Vext. */
+	w1: w1 {
+		compatible = "zephyr,w1-gpio";
+		gpios = <&gpio1 6 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;	/* IO38 */
+
+		ds18b20: ds18b20 {
+			compatible = "maxim,ds18b20";
+			family-code = <0x28>;
+			resolution = <12>;
+		};
+	};
+};
+
+&adc0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* IO3 = ADC1_CH2. Vbat max 3.6 V (LiFePO4) -> 1.8 V : atténuation 12 dB */
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1_4";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&pinctrl {
+	/* UART1 -> capteur ultrasonique A02 (J2) */
+	uart1_acerflow: uart1_acerflow {
+		group1 {
+			pinmux = <UART1_TX_GPIO39>;
+			output-high;	/* RX du capteur au repos haut ; 0x55 envoyé pour déclencher */
+		};
+
+		group2 {
+			pinmux = <UART1_RX_GPIO40>;
+			bias-pull-up;
+		};
+	};
+};
+
+&uart1 {
+	status = "okay";
+	current-speed = <9600>;
+	pinctrl-0 = <&uart1_acerflow>;
+	pinctrl-names = "default";
+};
