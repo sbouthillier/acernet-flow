@@ -160,7 +160,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "SB-Lib:BAT_BK-92"
+	(footprint "SB_Battery:BatteryClip_MPD_BK-92"
 		(layer "F.Cu")
 		(uuid "0297b011-a422-4ced-8cf9-2b6910f647ce")
 		(at 95.5 89.2 90)
@@ -559,7 +559,7 @@
 			(uuid "0988295a-ba4e-4ac4-ba12-acfcca8544ca")
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB-Lib.3dshapes/BK-92.step"
+		(model "${SB_LIB_DIR}/3d-models/SB_Battery.3dshapes/BatteryClip_MPD_BK-92.step"
 			(offset
 				(xyz 0 1 -4)
 			)
@@ -571,7 +571,7 @@
 			)
 		)
 	)
-	(footprint "SB-Lib:VREG_TPS63802DLAR"
+	(footprint "SB_Package_SON:Texas_DLA_VSON-HR-10_2x3mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "05ee6161-dbcb-433d-810b-d9743f47fbdc")
 		(at 156.49 92.115 90)
@@ -587,7 +587,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS63802"
+		(property "Value" "TPS63802DLAR"
 			(at 8.795 2.635 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -1278,7 +1278,7 @@
 			(uuid "ed668aeb-3fde-457f-871a-cf76a4d9a53c")
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB-Lib.3dshapes/TPS63802DLAR.step"
+		(model "${SB_LIB_DIR}/3d-models/SB_Package_SON.3dshapes/Texas_DLA_VSON-HR-10_2x3mm_P0.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1675,7 +1675,7 @@
 			)
 		)
 	)
-	(footprint "SB-Lib:BAT_BK-92"
+	(footprint "SB_Battery:BatteryClip_MPD_BK-92"
 		(layer "F.Cu")
 		(uuid "137410c7-37eb-46e0-b1dd-03c09d941701")
 		(at 136.65 89.2 -90)
@@ -2074,7 +2074,7 @@
 			(uuid "f7436817-5608-4881-a8d1-b2cac61df022")
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB-Lib.3dshapes/BK-92.step"
+		(model "${SB_LIB_DIR}/3d-models/SB_Battery.3dshapes/BatteryClip_MPD_BK-92.step"
 			(offset
 				(xyz 0 1 -4)
 			)
@@ -4057,7 +4057,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SB-Lib:BAT_BK-92"
+	(footprint "SB_Battery:BatteryClip_MPD_BK-92"
 		(layer "F.Cu")
 		(uuid "3145390e-4f7d-4c8d-b741-c58c61791b6f")
 		(at 95.5 107.2 90)
@@ -4456,7 +4456,7 @@
 			(uuid "46c78eeb-2743-438f-9778-8617d8dd81be")
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB-Lib.3dshapes/BK-92.step"
+		(model "${SB_LIB_DIR}/3d-models/SB_Battery.3dshapes/BatteryClip_MPD_BK-92.step"
 			(offset
 				(xyz 0 1 -4)
 			)
@@ -8487,7 +8487,7 @@
 			)
 		)
 	)
-	(footprint "SB_Connector_USB:UJ20-C-H-G-SMT-1-P16-TR"
+	(footprint "SB_Connector_USB:USB_C_Receptacle_CUI_UJ20-C-H-G-SMT-1-P16-TR_Horizontal"
 		(layer "F.Cu")
 		(uuid "80e573e7-6a1b-43ef-af49-1eb4a1f3c7dd")
 		(at 152.37 116.1)
@@ -8950,7 +8950,7 @@
 			(uuid "c845d12a-6d66-4078-9d5b-0206c1e0a2f2")
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB_Connector_USB.3dshapes/UJ20-C-H-G-SMT-1-P16-TR.STEP"
+		(model "${SB_LIB_DIR}/3d-models/SB_Connector_USB.3dshapes/USB_C_Receptacle_CUI_UJ20-C-H-G-SMT-1-P16-TR_Horizontal.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12618,7 +12618,7 @@
 			)
 		)
 	)
-	(footprint "SB-Lib:BAT_BK-92"
+	(footprint "SB_Battery:BatteryClip_MPD_BK-92"
 		(layer "F.Cu")
 		(uuid "cf8597e3-2752-4dd2-a7cd-437e97bd6863")
 		(at 136.65 107.2 -90)
@@ -13017,7 +13017,7 @@
 			(uuid "e1b1b68f-7ccf-4c29-8a18-3ab81c8fc577")
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB-Lib.3dshapes/BK-92.step"
+		(model "${SB_LIB_DIR}/3d-models/SB_Battery.3dshapes/BatteryClip_MPD_BK-92.step"
 			(offset
 				(xyz 0 1 -4)
 			)
@@ -13682,7 +13682,7 @@
 			)
 		)
 	)
-	(footprint "SB-Lib:AcerCore"
+	(footprint "SB_RF_Module:AcerNet_ACER-CORE"
 		(layer "F.Cu")
 		(uuid "d433b651-7614-4235-8cf4-f5c0027aba09")
 		(at 187.25 98.2 -90)
@@ -13699,7 +13699,7 @@
 				)
 			)
 		)
-		(property "Value" "AcerCore"
+		(property "Value" "ACER-CORE"
 			(at 0 19.5 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -14244,7 +14244,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${SB_LIB_DIR}/3d-models/SB-Lib.3dshapes/ACER-CORE.step"
+		(model "${SB_LIB_DIR}/3d-models/SB_RF_Module.3dshapes/AcerNet_ACER-CORE.step"
 			(offset
 				(xyz 0 0 2.5)
 			)

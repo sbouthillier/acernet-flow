@@ -1204,7 +1204,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "SB-Lib:ACER-CORE"
+		(symbol "SB_RF_Module:ACER-CORE"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -1220,7 +1220,7 @@
 					)
 				)
 			)
-			(property "Value" "AcerCore"
+			(property "Value" "ACER-CORE"
 				(at 10.414 -22.86 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1230,7 +1230,7 @@
 					)
 				)
 			)
-			(property "Footprint" "SB-Lib:AcerCore"
+			(property "Footprint" "SB_RF_Module:AcerNet_ACER-CORE"
 				(at -1.27 0.635 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5723,7 +5723,7 @@
 		)
 	)
 	(symbol
-		(lib_id "SB-Lib:ACER-CORE")
+		(lib_id "SB_RF_Module:ACER-CORE")
 		(at 146.05 60.96 0)
 		(unit 1)
 		(body_style 1)
@@ -5744,7 +5744,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "AcerCore"
+		(property "Value" "ACER-CORE"
 			(at 152.4 84.582 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5755,7 +5755,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "SB-Lib:AcerCore"
+		(property "Footprint" "SB_RF_Module:AcerNet_ACER-CORE"
 			(at 144.78 60.325 0)
 			(hide yes)
 			(show_name no)

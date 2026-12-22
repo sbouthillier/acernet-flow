@@ -4155,7 +4155,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "SB-Lib:TPS61023"
+		(symbol "SB_Regulator_Switching:TPS61023DRLR"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -4171,7 +4171,7 @@
 					)
 				)
 			)
-			(property "Value" "TPS61023"
+			(property "Value" "TPS61023DRLR"
 				(at 7.112 -6.858 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4214,7 +4214,7 @@
 					)
 				)
 			)
-			(symbol "TPS61023_1_1"
+			(symbol "TPS61023DRLR_1_1"
 				(rectangle
 					(start -7.62 5.08)
 					(end 7.62 -5.08)
@@ -4337,7 +4337,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "SB-Lib:TPS63802"
+		(symbol "SB_Regulator_Switching:TPS63802DLAR"
 			(pin_names
 				(offset 1.016)
 			)
@@ -4356,7 +4356,7 @@
 					)
 				)
 			)
-			(property "Value" "TPS63802"
+			(property "Value" "TPS63802DLAR"
 				(at 8.89 -9.398 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4366,7 +4366,7 @@
 					)
 				)
 			)
-			(property "Footprint" "SB-Lib:VREG_TPS63802DLAR"
+			(property "Footprint" "SB_Package_SON:Texas_DLA_VSON-HR-10_2x3mm_P0.5mm"
 				(at -1.524 -16.51 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4399,7 +4399,7 @@
 					)
 				)
 			)
-			(symbol "TPS63802_0_1"
+			(symbol "TPS63802DLAR_0_1"
 				(rectangle
 					(start -11.43 7.62)
 					(end 11.43 -7.62)
@@ -4594,7 +4594,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "SB_Battery_Management:BQ25170"
+		(symbol "SB_Battery_Management:BQ25170DSGR"
 			(pin_names
 				(offset 1.016)
 			)
@@ -4613,7 +4613,7 @@
 					)
 				)
 			)
-			(property "Value" "BQ25170"
+			(property "Value" "BQ25170DSGR"
 				(at 0 -15.494 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4656,7 +4656,7 @@
 					)
 				)
 			)
-			(symbol "BQ25170_0_1"
+			(symbol "BQ25170DSGR_0_1"
 				(rectangle
 					(start -7.62 7.62)
 					(end 7.62 -10.16)
@@ -4834,7 +4834,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "SB_Battery_Management:BQ25185"
+		(symbol "SB_Battery_Management:BQ25185DLHR"
 			(pin_names
 				(offset 1.016)
 			)
@@ -4853,7 +4853,7 @@
 					)
 				)
 			)
-			(property "Value" "BQ25185"
+			(property "Value" "BQ25185DLHR"
 				(at 0 -12.7 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -4896,7 +4896,7 @@
 					)
 				)
 			)
-			(symbol "BQ25185_0_1"
+			(symbol "BQ25185DLHR_0_1"
 				(rectangle
 					(start -8.89 11.43)
 					(end 8.89 -11.43)
@@ -7625,7 +7625,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "SB-Lib:BAT_BK-92"
+		(property "Footprint" "SB_Battery:BatteryClip_MPD_BK-92"
 			(at 43.18 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -8761,7 +8761,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "SB-Lib:BAT_BK-92"
+		(property "Footprint" "SB_Battery:BatteryClip_MPD_BK-92"
 			(at 36.83 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -10796,7 +10796,7 @@
 		)
 	)
 	(symbol
-		(lib_id "SB-Lib:TPS63802")
+		(lib_id "SB_Regulator_Switching:TPS63802DLAR")
 		(at 198.12 128.27 0)
 		(unit 1)
 		(body_style 1)
@@ -10816,7 +10816,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS63802"
+		(property "Value" "TPS63802DLAR"
 			(at 207.772 138.176 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10826,7 +10826,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SB-Lib:VREG_TPS63802DLAR"
+		(property "Footprint" "SB_Package_SON:Texas_DLA_VSON-HR-10_2x3mm_P0.5mm"
 			(at 198.12 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -13163,7 +13163,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "SB-Lib:BAT_BK-92"
+		(property "Footprint" "SB_Battery:BatteryClip_MPD_BK-92"
 			(at 43.18 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -13231,7 +13231,7 @@
 		)
 	)
 	(symbol
-		(lib_id "SB_Battery_Management:BQ25185")
+		(lib_id "SB_Battery_Management:BQ25185DLHR")
 		(at 133.35 59.69 0)
 		(unit 1)
 		(body_style 1)
@@ -13251,7 +13251,7 @@
 				)
 			)
 		)
-		(property "Value" "BQ25185"
+		(property "Value" "BQ25185DLHR"
 			(at 139.192 72.644 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14000,7 +14000,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "SB-Lib:BAT_BK-92"
+		(property "Footprint" "SB_Battery:BatteryClip_MPD_BK-92"
 			(at 36.83 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -14099,7 +14099,7 @@
 				)
 			)
 		)
-		(property "Footprint" "SB_Connector_USB:UJ20-C-H-G-SMT-1-P16-TR"
+		(property "Footprint" "SB_Connector_USB:USB_C_Receptacle_CUI_UJ20-C-H-G-SMT-1-P16-TR_Horizontal"
 			(at 48.26 129.54 0)
 			(hide yes)
 			(show_name no)
