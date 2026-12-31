@@ -44,7 +44,8 @@ Sur J2, SNR_TX (IO39) = TX du MCU vers le RX du capteur (J2.3) : vérifié sur l
   détacherait le dépôt local qu'on modifie en parallèle.
 - `led.c` et `button.c` sont copiés d'acernet-core. `button_wait_event()` a reçu un
   paramètre de timeout. À terme, les déplacer dans le `lib/` d'acernet-core.
-- Modules : `vext`, `battery`, `temperature`, `sonar`, `measure` (cycle complet),
+- Modules : `vext`, `battery`, `temperature`, `sonar`, `params` (réglages en NVS), `tank`
+  (niveau et volume), `measure` (cycle complet),
   `report` (publication, console seulement pour l'instant), `shell_cmds`, `main`
   (mesure périodique et bouton).
 - Concurrence : le shell et le thread main peuvent lire les capteurs en même temps.
@@ -54,9 +55,12 @@ Sur J2, SNR_TX (IO39) = TX du MCU vers le RX du capteur (J2.3) : vérifié sur l
 - Sonde de température **absente pour l'instant** : `CONFIG_ACERFLOW_TEMP_PROBE` est à `n`
   par défaut, donc pas de lecture dans le cycle et pas d'échec signalé. `probe temp`
   reste disponible dans le shell.
+- Paramètres d'installation (numéro de noeud LoRa, réservoir, décalage du capteur) : réglés
+  au shell, conservés en flash (`settings`/NVS, partition `storage`), pas en Kconfig. Le
+  réservoir est un cylindre horizontal à section elliptique ; `tank.c` calcule en entiers.
 - Shell Zephyr sur la console USB : `vext on|off|status`, `probe temp|sonar|battery|all`,
-  `measure`, `measure auto on|off`. Les logs passent par le shell (pas de backend UART
-  en double).
+  `measure`, `measure auto on|off`, `param node|tank|offset|reset`.
+  Les logs passent par le shell (pas de backend UART en double).
 
 ## Pièges connus
 
@@ -96,6 +100,7 @@ docker run --rm --platform linux/amd64 \
 
 - Testé sur la carte : Vext, batterie, sonar A0221AT (déclenchement 0x55). Le reste
   (température, mesure automatique, bouton) n'est validé qu'à la compilation.
+  `params`, `tank` et les commandes `param` sont testés sur `native_sim`, pas encore sur la carte.
 - Dans acernet-core, `zephyr/module.yml` est modifié et `west.yml` n'est pas commité, alors
   que le build AcerFlow en dépend. Ces changements doivent être commités là-bas.
 - À faire : LoRa/LoRaWAN dans `report_send()` (module `loramac-node`, `CONFIG_LORA`),

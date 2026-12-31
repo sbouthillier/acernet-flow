@@ -15,7 +15,7 @@ LOG_MODULE_REGISTER(report, LOG_LEVEL_INF);
 int report_send(const struct acerflow_measurement *m)
 {
 	char dist[16] = "--";
-	char level[16] = "--";
+	char level[40] = "--";
 	char temp[16] = "--";
 	char vbat[24] = "--";
 
@@ -23,7 +23,8 @@ int report_send(const struct acerflow_measurement *m)
 		snprintk(dist, sizeof(dist), "%u mm", m->distance_mm);
 	}
 	if (m->level_ok) {
-		snprintk(level, sizeof(level), "%u mm", m->level_mm);
+		snprintk(level, sizeof(level), "%u mm, %u L (%u%%)", m->level_mm, m->volume_l,
+			 m->fill_pct);
 	}
 	if (m->temp_ok) {
 		int32_t abs_mc = m->temp_mc < 0 ? -m->temp_mc : m->temp_mc;
@@ -35,7 +36,8 @@ int report_send(const struct acerflow_measurement *m)
 		snprintk(vbat, sizeof(vbat), "%d mV (%u%%)", m->vbat_mv, m->vbat_pct);
 	}
 
-	LOG_INF("Distance %s | Niveau %s | Temp %s | Batterie %s", dist, level, temp, vbat);
+	LOG_INF("Noeud %u | Distance %s | Niveau %s | Temp %s | Batterie %s", m->node_id, dist,
+		level, temp, vbat);
 
 	/* TODO : encoder la mesure et l'envoyer en LoRa (SX1262 du module AcerCore) */
 	return 0;

@@ -14,14 +14,6 @@ config ACERFLOW_MEASURE_INTERVAL_SEC
 	default 60
 	range 5 86400
 
-config ACERFLOW_TANK_DEPTH_MM
-	int "Distance capteur -> fond du réservoir (mm), 0 = inconnue"
-	default 0
-	range 0 4500
-	help
-	  Sert à convertir la distance mesurée en hauteur d'eau :
-	  niveau = profondeur - distance. Avec 0, seule la distance est rapportée.
-
 config ACERFLOW_SONAR_SAMPLES
 	int "Nombre de trames A02 par mesure (médiane)"
 	default 5

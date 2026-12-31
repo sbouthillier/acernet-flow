@@ -7,7 +7,7 @@
  *
  * Toutes les CONFIG_ACERFLOW_MEASURE_INTERVAL_SEC secondes : measure_run().
  * Bouton USER : appui court = mesure immédiate.
- * Shell série (console USB) : commandes vext, probe, measure (voir shell_cmds.c).
+ * Shell série (console USB) : commandes vext, probe, measure, param (voir shell_cmds.c).
  */
 
 #include <zephyr/kernel.h>
@@ -17,6 +17,7 @@
 #include "button.h"
 #include "led.h"
 #include "measure.h"
+#include "params.h"
 #include "sonar.h"
 #include "temperature.h"
 #include "vext.h"
@@ -39,6 +40,9 @@ int main(void)
 	if (led_init() < 0) {
 		return 0;
 	}
+
+	/* Non bloquant : sans paramètres, la distance reste mesurée et publiée */
+	(void)params_init();
 
 	ret |= vext_init();
 	ret |= battery_init();

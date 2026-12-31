@@ -34,6 +34,8 @@ target_sources(app PRIVATE
   src/battery.c
   src/temperature.c
   src/sonar.c
+  src/tank.c
+  src/params.c
   src/report.c
   src/measure.c
   src/shell_cmds.c

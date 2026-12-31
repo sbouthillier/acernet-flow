@@ -61,7 +61,8 @@ Toutes les `CONFIG_ACERFLOW_MEASURE_INTERVAL_SEC` secondes (60 par défaut) :
    `CONFIG_ACERFLOW_SONAR_SAMPLES` trames UART
 4. Vext OFF
 5. Tension batterie (ADC + pont diviseur)
-6. `report_send()` : journal console pour l'instant, LoRa à venir
+6. Hauteur de liquide et volume, si le réservoir est configuré (voir *Paramètres*)
+7. `report_send()` : journal console pour l'instant, LoRa à venir
 
 Bouton USER du module : appui court = mesure immédiate. LED du module : fixe pendant la
 mesure, double battement si tout est OK, clignotement rapide en cas d'échec.
@@ -72,9 +73,30 @@ Options (`app/Kconfig`, à régler dans `prj.conf` ou via menuconfig) :
 |-------------------------------------|--------|-----------------------------------------------|
 | `CONFIG_ACERFLOW_TEMP_PROBE`        | n      | Sonde DS18B20 branchée sur J1                 |
 | `CONFIG_ACERFLOW_MEASURE_INTERVAL_SEC` | 60  | Période de mesure                             |
-| `CONFIG_ACERFLOW_TANK_DEPTH_MM`     | 0      | Capteur -> fond du réservoir ; > 0 pour calculer la hauteur d'eau |
 | `CONFIG_ACERFLOW_SONAR_SAMPLES`     | 5      | Trames par mesure (médiane)                   |
 | `CONFIG_ACERFLOW_SONAR_TIMEOUT_MS`  | 2000   | Délai max, démarrage du capteur compris       |
+
+## Paramètres
+
+Réglés au shell avec `param`, conservés en flash (sous-système `settings` sur NVS,
+partition `storage`) : ils survivent au redémarrage et au flash du firmware.
+
+| Paramètre | Commande | Limites |
+|---|---|---|
+| Numéro de noeud LoRa | `param node <n>` | 1 à 65534 (0 = non configuré) |
+| Réservoir, dimensions **intérieures** en mm | `param tank <hauteur> <largeur> <longueur>` | > 0 |
+| Distance capteur -> sommet intérieur, en mm | `param offset <mm>` | 0 par défaut, négatif si le capteur dépasse à l'intérieur |
+
+Hauteur + décalage doit rester entre 30 et 4500 mm (portée du A02). Pour trouver le
+décalage réservoir vide : distance lue par `probe sonar` - hauteur intérieure. Le capteur a aussi une
+zone morte de 30 mm : avec un décalage plus petit, un réservoir plein n'est pas mesurable.
+
+Le réservoir est un cylindre horizontal à section **elliptique** : capacité =
+π/4 × hauteur × largeur × longueur. Niveau = hauteur + décalage - distance ; le volume
+vient de la fraction remplie de l'ellipse (table interpolée, `tank.c`). Sans réservoir
+configuré, seule la distance est rapportée.
+
+Exemple : `param tank 1200 1800 3000` donne 5089 L.
 
 ## Shell série
 
@@ -91,6 +113,8 @@ Le shell Zephyr est sur la console USB (même port que les logs, 115200 bauds).
 | `probe all`               | Lit les trois, sans publier                                  |
 | `measure`                 | Cycle complet avec `report_send()`                           |
 | `measure auto [on\|off]`  | Suspend / reprend la mesure périodique (état sans argument) |
+| `param`                   | Affiche les paramètres (réglage : voir *Paramètres*)         |
+| `param reset`             | Efface tous les paramètres                                   |
 
 Les commandes `probe` allument Vext le temps de la lecture si besoin. Si Vext est
 maintenu par `vext on`, il reste actif après la lecture. Il reste aussi actif pendant les
@@ -112,7 +136,9 @@ firmware/
     └── src/
         ├── main.c            # Mesure périodique + bouton
         ├── measure.c         # Cycle de mesure (partagé avec le shell)
-        ├── shell_cmds.c      # Commandes shell vext / probe / measure
+        ├── shell_cmds.c      # Commandes shell vext / probe / measure / param
+        ├── params.c          # Paramètres en flash (réservoir, noeud LoRa)
+        ├── tank.c            # Niveau et volume (cylindre elliptique horizontal)
         ├── vext.c            # Alimentation capteurs (regulator-fixed)
         ├── battery.c         # Vbatt (ADC, LiFePO4)
         ├── temperature.c     # DS18B20
