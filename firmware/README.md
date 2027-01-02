@@ -3,21 +3,23 @@
 Firmware Zephyr de **AcerFlow** (mesure de niveau d'eau par ultrason), carte porteuse
 du module **AcerCore** (ESP32-S3-WROOM-1-N4 + Wio-SX1262).
 
-## Dépendance : acernet-core
+## Dépendances : acernet-core et acernet-protocol
 
 Le board `acer_core` (DTS, pinctrl, Kconfig du module) vient du dépôt
 [acernet-core](https://github.com/sbouthillier/acernet-core), dossier `Firmware/`,
-ajouté comme module Zephyr externe par `app/CMakeLists.txt`. Les deux dépôts doivent être
-côte à côte :
+et le protocole LoRa du dépôt `acernet-protocol`. Les deux sont ajoutés comme modules
+Zephyr externes par `app/CMakeLists.txt`. Les dépôts doivent être côte à côte :
 
 ```
 Workspace/
 ├── acernet-core/Firmware/   # board acer_core
+├── acernet-protocol/        # protocole LoRa
 └── acernet-flow/firmware/   # ce dossier
 ```
 
 Un autre emplacement est possible : `ACERNET_CORE_DIR=/chemin/acernet-core/Firmware`
-(variable d'environnement ou `-- -DACERNET_CORE_DIR=...`).
+(variable d'environnement ou `-- -DACERNET_CORE_DIR=...`), et de même
+`ACERNET_PROTOCOL_DIR=/chemin/acernet-protocol`.
 
 La carte AcerFlow est décrite par un overlay du board AcerCore :
 `app/boards/acer_core_esp32s3_procpu.overlay`.
@@ -28,16 +30,19 @@ Dev Container VSCode, image `ghcr.io/sbouthillier/embedded-zephyr:v1.0.0`
 (Zephyr **v4.3.0**, SDK 0.17.4), comme pour acernet-core.
 
 1. Ouvrir le dossier `firmware/` dans VSCode, puis *Dev Containers: Reopen in Container*.
-   Le dépôt est monté dans `/home/developer/zephyr-workspace/acernet-flow`, et
-   `acernet-core` dans `/home/developer/zephyr-workspace/acernet-core`.
+   Le dépôt est monté dans `/home/developer/zephyr-workspace/acernet-flow`, avec
+   `acernet-core` et `acernet-protocol` à côté.
 2. À la création, le workspace west de l'image est redirigé vers `firmware/west.yml`
-   (`west update` récupère `loramac-node`). **La révision de Zephyr dans `west.yml` doit
+   (`west update` récupère `loramac-node` et `nanopb`). **La révision de Zephyr dans `west.yml` doit
    rester celle de l'image.**
 3. Compiler : tâche *Zephyr: Build*, ou dans le terminal du conteneur :
 
    ```sh
    west build -d build -b acer_core/esp32s3/procpu app
    ```
+
+Hors Dev Container : `scripts/build.sh` compile dans un conteneur persistant
+(`acernet-flow-build`) et dépose le résultat dans `build/zephyr/`.
 
 ### Flash (depuis macOS)
 
@@ -62,10 +67,11 @@ Toutes les `CONFIG_ACERFLOW_MEASURE_INTERVAL_SEC` secondes (60 par défaut) :
 4. Vext OFF
 5. Tension batterie (ADC + pont diviseur)
 6. Hauteur de liquide et volume, si le réservoir est configuré (voir *Paramètres*)
-7. `report_send()` : journal console pour l'instant, LoRa à venir
+7. `report_send()` : journal console, puis envoi LoRa au hub (voir *Lien LoRa*)
 
 Bouton USER du module : appui court = mesure immédiate. LED du module : fixe pendant la
-mesure, double battement si tout est OK, clignotement rapide en cas d'échec.
+mesure et l'envoi, double battement si tout est OK, clignotement rapide en cas d'échec
+(capteur, batterie ou absence d'ACK).
 
 Options (`app/Kconfig`, à régler dans `prj.conf` ou via menuconfig) :
 
@@ -75,6 +81,32 @@ Options (`app/Kconfig`, à régler dans `prj.conf` ou via menuconfig) :
 | `CONFIG_ACERFLOW_MEASURE_INTERVAL_SEC` | 60  | Période de mesure                             |
 | `CONFIG_ACERFLOW_SONAR_SAMPLES`     | 5      | Trames par mesure (médiane)                   |
 | `CONFIG_ACERFLOW_SONAR_TIMEOUT_MS`  | 2000   | Délai max, démarrage du capteur compris       |
+| `CONFIG_ACERFLOW_LORA_NETWORK`      | 1      | Réseau LoRa, le même que celui du hub         |
+
+## Lien LoRa
+
+Chaque mesure est envoyée au hub (`acernet-bridge`) avec le protocole
+`acernet-protocol` : distance, niveau, température, tension batterie et bits d'erreur
+(`uplink.c`). Le volume et le pourcentage restent locaux : le protocole n'a pas de champ
+pour eux. Sans ACK, la trame est réémise, 5 émissions au total, puis la mesure est
+abandonnée. L'envoi bloque le cycle de mesure, et donc le bouton, pendant ce temps.
+
+**Brancher l'antenne LoRa avant d'alimenter.** Mise en service :
+
+1. Sur AcerFlow : `param node 1`. Sans numéro de noeud, rien n'est émis.
+2. Sur le pont : même numéro avec `param node 1`, puis `kernel reboot`.
+3. Sur le pont : `param tank <plein> <vide>`, distances capteur -> surface en mm. Avec les
+   paramètres d'AcerFlow : plein = décalage, vide = décalage + hauteur.
+
+Le pourcentage du pont est linéaire en distance ; celui d'AcerFlow suit le volume de
+l'ellipse. Les deux diffèrent donc, sauf à vide, à moitié et plein.
+
+Le compteur de trames est en flash, et `param reset` n'y touche pas. Effacer toute la
+flash (`erase_flash`) le remet à 0 : le hub rejette alors les trames comme rejouées,
+jusqu'à ce que son état soit effacé aussi.
+
+Les trames ne sont **ni chiffrées ni authentifiées**, en attendant AES-CCM dans
+`acernet-protocol`.
 
 ## Paramètres
 
@@ -111,7 +143,7 @@ Le shell Zephyr est sur la console USB (même port que les logs, 115200 bauds).
 | `probe sonar`             | Lit le A02 (J2), médiane de N trames                     |
 | `probe battery`           | Lit la tension batterie                                      |
 | `probe all`               | Lit les trois, sans publier                                  |
-| `measure`                 | Cycle complet avec `report_send()`                           |
+| `measure`                 | Cycle complet, envoi LoRa compris                            |
 | `measure auto [on\|off]`  | Suspend / reprend la mesure périodique (état sans argument) |
 | `param`                   | Affiche les paramètres (réglage : voir *Paramètres*)         |
 | `param reset`             | Efface tous les paramètres                                   |
@@ -125,11 +157,12 @@ mesures automatiques, jusqu'à `vext off`.
 ```
 firmware/
 ├── west.yml                  # Manifeste west : Zephyr v4.3.0 + modules du projet
-├── .devcontainer/            # Dev Container (monte aussi acernet-core)
+├── .devcontainer/            # Dev Container (monte aussi les dépôts voisins)
 ├── .vscode/                  # Tâches build/menuconfig, IntelliSense
+├── scripts/build.sh          # Compile hors Dev Container
 ├── scripts/flash-host.sh     # Flash depuis macOS avec esptool
 └── app/
-    ├── CMakeLists.txt        # Ajoute acernet-core comme module Zephyr
+    ├── CMakeLists.txt        # Ajoute acernet-core et acernet-protocol
     ├── Kconfig               # Options AcerFlow
     ├── prj.conf
     ├── boards/acer_core_esp32s3_procpu.overlay   # Carte porteuse AcerFlow
@@ -143,7 +176,9 @@ firmware/
         ├── battery.c         # Vbatt (ADC, LiFePO4)
         ├── temperature.c     # DS18B20
         ├── sonar.c           # A02 (UART, trames 0xFF H L SUM)
-        ├── report.c          # Publication des mesures (LoRa : TODO)
+        ├── report.c          # Publication des mesures : console puis LoRa
+        ├── uplink.c          # Mesure -> message AcerNet (protobuf)
+        ├── lora_node.c       # Envoi LoRa au hub (acernet-protocol)
         └── led.c, button.c   # Repris de acernet-core
 ```
 

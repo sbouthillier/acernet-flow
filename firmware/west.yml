@@ -5,9 +5,10 @@
 # de base doivent rester alignés sur l'image embedded-zephyr ; on n'ajoute ici
 # que les modules propres au projet.
 #
-# Le module acernet-core (board acer_core) n'est PAS géré par west : c'est le
-# dépôt voisin, monté dans le conteneur et ajouté par app/CMakeLists.txt
-# (ZEPHYR_EXTRA_MODULES), pour pouvoir le modifier en parallèle.
+# Les modules acernet-core (board acer_core) et acernet-protocol (LoRa) ne sont
+# PAS gérés par west : ce sont les dépôts voisins, montés dans le conteneur et
+# ajoutés par app/CMakeLists.txt (ZEPHYR_EXTRA_MODULES), pour pouvoir les
+# modifier en parallèle.
 manifest:
   remotes:
     - name: zephyrproject
@@ -26,3 +27,4 @@ manifest:
           - hal_st
           # Modules propres au projet
           - loramac-node        # pilote LoRa SX126x
+          - nanopb              # acernet-protocol

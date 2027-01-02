@@ -25,6 +25,14 @@ config ACERFLOW_SONAR_TIMEOUT_MS
 	help
 	  Inclut le démarrage du capteur après la mise sous tension de Vext.
 
+config ACERFLOW_LORA_NETWORK
+	int "Numéro de réseau LoRa AcerNet"
+	default 1
+	range 0 255
+	help
+	  Doit être le même que celui du hub (CONFIG_ACERBRIDGE_NETWORK). Le
+	  numéro de noeud se règle au shell : "param node".
+
 endmenu
 
 source "Kconfig.zephyr"

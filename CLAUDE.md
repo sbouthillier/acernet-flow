@@ -42,16 +42,21 @@ Sur J2, SNR_TX (IO39) = TX du MCU vers le RX du capteur (J2.3) : vérifié sur l
   (`ZEPHYR_EXTRA_MODULES`). Le chemin se change avec `ACERNET_CORE_DIR` (env ou `-D`).
   acernet-core n'est volontairement **pas** un projet `west.yml` : `west update`
   détacherait le dépôt local qu'on modifie en parallèle.
+- Même principe pour `../acernet-protocol` (protocole LoRa, `ACERNET_PROTOCOL_DIR`). Lire
+  son `CLAUDE.md` avant de toucher à la radio. Le hub est `../acernet-bridge` : réseau et
+  réglages `CONFIG_ACERNET_*` doivent être les mêmes des deux côtés.
 - `led.c` et `button.c` sont copiés d'acernet-core. `button_wait_event()` a reçu un
   paramètre de timeout. À terme, les déplacer dans le `lib/` d'acernet-core.
 - Modules : `vext`, `battery`, `temperature`, `sonar`, `params` (réglages en NVS), `tank`
   (niveau et volume), `measure` (cycle complet),
-  `report` (publication, console seulement pour l'instant), `shell_cmds`, `main`
+  `report` (publication : console puis LoRa), `uplink` (mesure -> protobuf, sans
+  dépendance à Zephyr), `lora_node` (envoi et ACK), `shell_cmds`, `main`
   (mesure périodique et bouton).
 - Concurrence : le shell et le thread main peuvent lire les capteurs en même temps.
   Chaque module de capteur a son mutex, et `measure_run()` en a un aussi. Vext est
   partagé via le compteur de références du régulateur ; `vext_hold()` est la demande
-  unique du shell.
+  unique du shell. `report_send()` bloque jusqu'à l'ACK (une dizaine de secondes sans
+  hub), sous le mutex de `measure_run()`.
 - Sonde de température **absente pour l'instant** : `CONFIG_ACERFLOW_TEMP_PROBE` est à `n`
   par défaut, donc pas de lecture dans le cycle et pas d'échec signalé. `probe temp`
   reste disponible dans le shell.
@@ -64,6 +69,8 @@ Sur J2, SNR_TX (IO39) = TX du MCU vers le RX du capteur (J2.3) : vérifié sur l
 
 ## Pièges connus
 
+- **Ne jamais effacer la clé `acernet/counter`** (settings) : un compteur LoRa ne doit
+  pas resservir. `params_reset()` n'efface que `acerflow/*`.
 - **`regulator-boot-off` est obligatoire sur le nœud `vext`.** Sans lui, `regulator-fixed`
   met IO8 à 0 (= actif) à l'init, compte Vext comme allumé (refcnt = 1), et
   `regulator_disable()` ne le coupe plus jamais. C'est ce qui faisait échouer `vext off`.
@@ -80,16 +87,10 @@ Sur J2, SNR_TX (IO39) = TX du MCU vers le RX du capteur (J2.3) : vérifié sur l
 Image : `ghcr.io/sbouthillier/embedded-zephyr:v1.0.0` (Zephyr v4.3.0, SDK 0.17.4,
 amd64, émulé sur Mac). La révision Zephyr de `west.yml` doit rester celle de l'image.
 
-Pour compiler hors Dev Container (Docker Desktop doit tourner : `open -a Docker`) :
-
-```sh
-docker run --rm --platform linux/amd64 \
-  -v ~/Workspace/acernet-flow:/home/developer/zephyr-workspace/acernet-flow \
-  -v ~/Workspace/acernet-core:/home/developer/zephyr-workspace/acernet-core:ro \
-  -e ZEPHYR_BASE=/home/developer/zephyr-workspace/zephyr \
-  ghcr.io/sbouthillier/embedded-zephyr:v1.0.0 bash -lc \
-  'cd /home/developer/zephyr-workspace/acernet-flow/firmware && west build -p always -d /tmp/build -b acer_core/esp32s3/procpu app'
-```
+Pour compiler hors Dev Container : `firmware/scripts/build.sh` (conteneur persistant
+`acernet-flow-build` ; après un changement de `west.yml`, le supprimer pour qu'il soit
+recréé). Résultat dans `firmware/build/`, partagé avec le Dev Container ; pour seulement
+vérifier, mettre `BUILD_DIR` ailleurs.
 
 - Viser zéro avertissement (compilateur et dtc).
 - Pour vérifier une API Zephyr, lire les sources dans l'image
@@ -101,8 +102,9 @@ docker run --rm --platform linux/amd64 \
 - Testé sur la carte : Vext, batterie, sonar A0221AT (déclenchement 0x55). Le reste
   (température, mesure automatique, bouton) n'est validé qu'à la compilation.
   `params`, `tank` et les commandes `param` sont testés sur `native_sim`, pas encore sur la carte.
-- Dans acernet-core, `zephyr/module.yml` est modifié et `west.yml` n'est pas commité, alors
-  que le build AcerFlow en dépend. Ces changements doivent être commités là-bas.
-- À faire : LoRa/LoRaWAN dans `report_send()` (module `loramac-node`, `CONFIG_LORA`),
+- Lien LoRa : compilé, et conversion vérifiée sur PC jusqu'au JSON du pont. Aucun essai
+  radio réel pour l'instant.
+- À faire : respecter `Ack.next_tx_delay_s` (le pont envoie toujours 0), AES-CCM dès
+  qu'acernet-protocol l'offre,
   basse consommation (deep sleep, broches UART quand Vext est coupé), watchdog,
   compensation de température éventuelle pour le sonar.

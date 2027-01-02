@@ -20,7 +20,11 @@ struct acerflow_measurement {
 	uint8_t vbat_pct;
 };
 
-/* Publie une mesure. Pour l'instant : journal console ; à terme : LoRa. */
+/*
+ * Publie une mesure : journal console, puis LoRa. BLOQUANT jusqu'à l'ACK du hub
+ * (une dizaine de secondes s'il ne répond pas). Retourne 0 si la mesure est
+ * acquittée ou si le numéro de noeud n'est pas configuré (rien n'est émis).
+ */
 int report_send(const struct acerflow_measurement *m);
 
 #endif /* APP_REPORT_H_ */

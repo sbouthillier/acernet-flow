@@ -185,7 +185,7 @@ static int cmd_measure(const struct shell *sh, size_t argc, char **argv)
 {
 	bool ok = measure_run();
 
-	shell_print(sh, "Mesure %s", ok ? "OK" : "incomplete");
+	shell_print(sh, "Mesure %s", ok ? "OK" : "incomplete ou non acquittee");
 	return ok ? 0 : -EIO;
 }
 

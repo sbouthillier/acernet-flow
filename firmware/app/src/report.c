@@ -1,19 +1,22 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * Publication des mesures. Point d'entrée unique pour brancher plus tard le
- * lien radio (LoRa / LoRaWAN via le SX1262 du module AcerCore).
+ * Publication des mesures : journal console, puis envoi LoRa au hub.
  */
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "lora_node.h"
+#include "params.h"
 #include "report.h"
+#include "uplink.h"
 
 LOG_MODULE_REGISTER(report, LOG_LEVEL_INF);
 
 int report_send(const struct acerflow_measurement *m)
 {
+	acernet_Uplink msg;
 	char dist[16] = "--";
 	char level[40] = "--";
 	char temp[16] = "--";
@@ -39,6 +42,10 @@ int report_send(const struct acerflow_measurement *m)
 	LOG_INF("Noeud %u | Distance %s | Niveau %s | Temp %s | Batterie %s", m->node_id, dist,
 		level, temp, vbat);
 
-	/* TODO : encoder la mesure et l'envoyer en LoRa (SX1262 du module AcerCore) */
-	return 0;
+	if (m->node_id == PARAMS_NODE_ID_NONE) {
+		LOG_WRN("Mesure non transmise : regler le numero de noeud (param node)");
+		return 0;
+	}
+	uplink_from_measurement(m, &msg);
+	return lora_node_send(m->node_id, &msg);
 }

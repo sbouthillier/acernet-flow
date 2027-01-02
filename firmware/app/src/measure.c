@@ -28,6 +28,7 @@ bool measure_run(void)
 	struct acerflow_measurement m = {0};
 	struct acerflow_params p;
 	int32_t vbat_mv;
+	bool sent;
 	bool ok;
 
 	k_mutex_lock(&lock, K_FOREVER);
@@ -60,9 +61,10 @@ bool measure_run(void)
 		m.fill_pct = capacity_l > 0 ? (uint64_t)m.volume_l * 100 / capacity_l : 0;
 	}
 
-	(void)report_send(&m);
+	sent = (report_send(&m) == 0);
 
-	ok = m.distance_ok && m.vbat_ok && (m.temp_ok || !IS_ENABLED(CONFIG_ACERFLOW_TEMP_PROBE));
+	ok = sent && m.distance_ok && m.vbat_ok &&
+	     (m.temp_ok || !IS_ENABLED(CONFIG_ACERFLOW_TEMP_PROBE));
 	led_set_pattern(ok ? LED_PATTERN_HEARTBEAT : LED_PATTERN_ERROR);
 	k_mutex_unlock(&lock);
 

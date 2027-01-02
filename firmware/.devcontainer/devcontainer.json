@@ -8,10 +8,12 @@
   "workspaceMount": "source=${localWorkspaceFolder}/..,target=/home/developer/zephyr-workspace/acernet-flow,type=bind",
   "workspaceFolder": "/home/developer/zephyr-workspace/acernet-flow/firmware",
 
-  // Dépôt voisin acernet-core (board acer_core), au même emplacement relatif
-  // que sur l'hôte : app/CMakeLists.txt le trouve sans configuration.
+  // Dépôts voisins acernet-core (board acer_core) et acernet-protocol (LoRa), au
+  // même emplacement relatif que sur l'hôte : app/CMakeLists.txt les trouve sans
+  // configuration.
   "mounts": [
-    "source=${localWorkspaceFolder}/../../acernet-core,target=/home/developer/zephyr-workspace/acernet-core,type=bind"
+    "source=${localWorkspaceFolder}/../../acernet-core,target=/home/developer/zephyr-workspace/acernet-core,type=bind",
+    "source=${localWorkspaceFolder}/../../acernet-protocol,target=/home/developer/zephyr-workspace/acernet-protocol,type=bind"
   ],
 
   "remoteEnv": {
@@ -22,7 +24,7 @@
   // les modules propres au projet (Zephyr et les modules de l'image sont déjà là).
   "postCreateCommand": "cd /home/developer/zephyr-workspace && west config manifest.path acernet-flow/firmware && west config manifest.file west.yml && west update --narrow -o=--depth=1",
 
-  "postStartCommand": "git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-flow && git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-core",
+  "postStartCommand": "git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-flow && git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-core && git config --global --add safe.directory /home/developer/zephyr-workspace/acernet-protocol",
 
   "customizations": {
     "vscode": {
